@@ -1,9 +1,5 @@
-<{if $xoops_version < 20511}>
-    <{include file="$xoops_rootpath/modules/tad_embed/templates/block.tpl"}>
+<{if isset($embed.options) && $embed.options !== ''}>
+    <{xoBlock id=$embed.blockid options=$embed.options}>
 <{else}>
-    <{if isset($embed.options)}>
-        <{xoBlock id=$embed.blockid options=$embed.options}>
-    <{else}>
-        <{xoBlock id=$embed.blockid}>
-    <{/if}>
+    <{xoBlock id=$embed.blockid}>
 <{/if}>

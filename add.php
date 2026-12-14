@@ -1,7 +1,8 @@
 <?php
 use Xmf\Request;
+use XoopsModules\Tadtools\BootstrapTable;
 use XoopsModules\Tadtools\FormValidator;
-use XoopsModules\Tadtools\SweetAlert;
+use XoopsModules\Tadtools\SweetAlert2;
 use XoopsModules\Tadtools\Utility;
 
 /*-----------引入檔案區--------------*/
@@ -10,7 +11,8 @@ $xoopsOption['template_main'] = 'tad_embed_index.tpl';
 require_once XOOPS_ROOT_PATH . '/header.php';
 
 if (!$tad_embed_adm) {
-    redirect_header($_SERVER['PHP_SELF'], 3, _MD_TADEMBED_NO_PERMISSION);
+    redirect_header('index.php', 3, _MD_TADEMBED_NO_PERMISSION);
+    exit;
 }
 /*-----------執行動作判斷區----------*/
 $op = Request::getString('op');
@@ -20,18 +22,30 @@ switch ($op) {
 
     //新增資料
     case 'insert_tad_embed':
+        if ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? '') || !$GLOBALS['xoopsSecurity']->check()) {
+            redirect_header('add.php', 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()) ?: _MD_TADEMBED_NO_PERMISSION);
+            exit;
+        }
         $ebsn = insert_tad_embed();
         header("location: index.php?ebsn=$ebsn");
         exit;
 
     //更新資料
     case 'update_tad_embed':
+        if ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? '') || !$GLOBALS['xoopsSecurity']->check()) {
+            redirect_header('add.php', 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()) ?: _MD_TADEMBED_NO_PERMISSION);
+            exit;
+        }
         update_tad_embed($ebsn);
         header("location: index.php?ebsn=$ebsn");
         exit;
 
     //更新資料
     case 'update_tad_embed_config':
+        if ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? '') || !$GLOBALS['xoopsSecurity']->check()) {
+            redirect_header('index.php', 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()) ?: _MD_TADEMBED_NO_PERMISSION);
+            exit;
+        }
         update_tad_embed_config($ebsn);
         header("location: index.php?ebsn=$ebsn");
         exit;
@@ -48,8 +62,12 @@ switch ($op) {
 
     //刪除資料
     case 'delete_tad_embed':
+        if ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? '') || !$GLOBALS['xoopsSecurity']->check()) {
+            redirect_header('add.php', 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()) ?: _MD_TADEMBED_NO_PERMISSION);
+            exit;
+        }
         delete_tad_embed($ebsn);
-        header("location: {$_SERVER['PHP_SELF']}");
+        header('location: add.php');
         exit;
 
     //預設動作
@@ -65,6 +83,7 @@ $xoopsTpl->assign('now_op', $op);
 $xoopsTpl->assign('tad_embed_adm', $tad_embed_adm);
 $xoopsTpl->assign('toolbar', Utility::toolbar_bootstrap($interface_menu, false, $interface_icon));
 $xoTheme->addStylesheet('modules/tadtools/css/my-input.css');
+$xoTheme->addStylesheet('modules/tad_embed/css/module.css?v=' . filemtime(__DIR__ . '/css/module.css'));
 require_once XOOPS_ROOT_PATH . '/footer.php';
 
 /*-----------function區--------------*/
@@ -90,7 +109,7 @@ function tad_embed_form($ebsn = '')
     $xoopsTpl->assign('ebsn', $ebsn);
 
     //設定「blockid」欄位預設值
-    $blockid = (!isset($DBV['blockid'])) ? (int) $_REQUEST['blockid'] : $DBV['blockid'];
+    $blockid = (!isset($DBV['blockid'])) ? Request::getInt('blockid') : (int) $DBV['blockid'];
     $xoopsTpl->assign('blockid', $blockid);
 
     //設定「width」欄位預設值
@@ -102,7 +121,7 @@ function tad_embed_form($ebsn = '')
     $xoopsTpl->assign('height', $height);
 
     //設定「border」欄位預設值
-    $border = (!isset($DBV['border'])) ? '' : $DBV['border'];
+    $border = (!isset($DBV['border'])) ? '0' : (string) $DBV['border'];
     $xoopsTpl->assign('border', $border);
 
     //設定「note」欄位預設值
@@ -113,13 +132,16 @@ function tad_embed_form($ebsn = '')
     $result = Utility::query($sql, 'i', [$blockid]) or Utility::web_error($sql, __FILE__, __LINE__);
 
     $row = $xoopsDB->fetchArray($result);
+    if (!is_array($row)) {
+        $row = [];
+    }
 
     //設定「title」欄位預設值
-    $title = (!isset($DBV['title'])) ? $row['title'] : $DBV['title'];
+    $title = (!isset($DBV['title'])) ? ($row['title'] ?? '') : $DBV['title'];
     $xoopsTpl->assign('title', $title);
 
     //設定「options」欄位預設值
-    $options = (!isset($DBV['options'])) ? $row['options'] : $DBV['options'];
+    $options = (!isset($DBV['options'])) ? ($row['options'] ?? '') : $DBV['options'];
     $xoopsTpl->assign('options', $options);
 
     //設定「scrolling」欄位預設值
@@ -127,8 +149,8 @@ function tad_embed_form($ebsn = '')
     $xoopsTpl->assign('scrolling', $scrolling);
 
     //設定「uid」欄位預設值
-    $user_uid = ($xoopsUser) ? $xoopsUser->uid() : '';
-    $uid = (!isset($DBV['uid'])) ? $user_uid : $DBV['uid'];
+    $user_uid = ($xoopsUser) ? (int) $xoopsUser->uid() : 0;
+    $uid = (!isset($DBV['uid'])) ? $user_uid : (int) $DBV['uid'];
     $xoopsTpl->assign('user_uid', $uid);
 
     //設定「update_date」欄位預設值
@@ -142,22 +164,26 @@ function tad_embed_form($ebsn = '')
     $op = (empty($ebsn)) ? 'insert_tad_embed' : 'update_tad_embed';
     //$op="replace_tad_embed";
     $xoopsTpl->assign('op', $op);
+    $xoopsTpl->assign('xoops_token', $GLOBALS['xoopsSecurity']->getTokenHTML());
 
     $FormValidator = new FormValidator('#myForm', true);
     $FormValidator->render();
 
-    $row['options'] = $options;
-    $row['title'] = $title;
+    $options_html = '';
+    if (!empty($row)) {
+        $row['options'] = $options;
+        $row['title'] = $title;
 
-    $Block = new \XoopsBlock($row);
+        $Block = new \XoopsBlock($row);
 
-    $options_form = $Block->getOptions();
-    if ($options_form) {
-        $XoopsFormLabel = new \XoopsFormLabel(_MD_TADEMBED_BLOCK_OPTIONS, $options_form);
-        $options = $XoopsFormLabel->render();
+        $options_form = $Block->getOptions();
+        if ($options_form) {
+            $XoopsFormLabel = new \XoopsFormLabel(_MD_TADEMBED_BLOCK_OPTIONS, $options_form);
+            $options_html = $XoopsFormLabel->render();
+        }
     }
 
-    $xoopsTpl->assign('options', $options);
+    $xoopsTpl->assign('options', $options_html);
 }
 
 //取得所有區塊
@@ -197,17 +223,18 @@ function insert_tad_embed()
     global $xoopsDB, $xoopsUser;
 
     //取得使用者編號
-    $uid = ($xoopsUser) ? $xoopsUser->uid() : '';
+    $uid = ($xoopsUser) ? (int) $xoopsUser->uid() : 0;
 
-    $border = (int) $_POST['border'];
-    $blockid = (int) $_POST['blockid'];
-    $scrolling = (string) $_POST['scrolling'];
-    $width = (string) $_POST['width'];
-    $title = (string) $_POST['title'];
-    $note = (string) $_POST['note'];
-    $height = (string) $_POST['height'];
+    $border = (string) (Request::getInt('border', 0, 'POST') === 1 ? '1' : '0');
+    $blockid = Request::getInt('blockid', 0, 'POST');
+    $scrolling = tad_embed_sanitize_scrolling(Request::getString('scrolling', 'auto', 'POST'));
+    $width = tad_embed_sanitize_dimension(Request::getString('width', '100%', 'POST'), '100%');
+    $title = Request::getString('title', '', 'POST');
+    $note = Request::getString('note', '', 'POST');
+    $height = tad_embed_sanitize_dimension(Request::getString('height', '800px', 'POST'), '800px');
 
-    $options = (isset($_POST['options']) && is_array($_POST['options'])) ? implode('|', $_POST['options']) : '';
+    $raw_options = Request::getArray('options', [], 'POST');
+    $options = !empty($raw_options) ? implode('|', $raw_options) : '';
 
     $now = date('Y-m-d H:i:s', xoops_getUserTimestamp(time()));
     $sql = 'INSERT INTO `' . $xoopsDB->prefix('tad_embed') . '`
@@ -227,18 +254,19 @@ function update_tad_embed($ebsn = '')
     global $xoopsDB, $xoopsUser;
 
     //取得使用者編號
-    $uid = ($xoopsUser) ? $xoopsUser->uid() : '';
+    $uid = ($xoopsUser) ? (int) $xoopsUser->uid() : 0;
 
-    $border = (int) $_POST['border'];
-    $blockid = (int) $_POST['blockid'];
+    $border = (string) (Request::getInt('border', 0, 'POST') === 1 ? '1' : '0');
+    $blockid = Request::getInt('blockid', 0, 'POST');
 
-    $scrolling = (string) $_POST['scrolling'];
-    $width = (string) $_POST['width'];
-    $height = (string) $_POST['height'];
+    $scrolling = tad_embed_sanitize_scrolling(Request::getString('scrolling', 'auto', 'POST'));
+    $width = tad_embed_sanitize_dimension(Request::getString('width', '100%', 'POST'), '100%');
+    $height = tad_embed_sanitize_dimension(Request::getString('height', '800px', 'POST'), '800px');
 
-    $title = (string) $_POST['title'];
-    $note = (string) $_POST['note'];
-    $options = implode('|', $_POST['options']);
+    $title = Request::getString('title', '', 'POST');
+    $note = Request::getString('note', '', 'POST');
+    $raw_options = Request::getArray('options', [], 'POST');
+    $options = !empty($raw_options) ? implode('|', $raw_options) : '';
 
     $sql = 'UPDATE `' . $xoopsDB->prefix('tad_embed') . '` SET
     `blockid` = ?,
@@ -261,12 +289,12 @@ function update_tad_embed_config($ebsn = '')
 {
     global $xoopsDB;
 
-    $border = (int) $_POST['border'];
-    $blockid = (int) $_POST['blockid'];
+    $border = (string) (Request::getInt('border', 0, 'POST') === 1 ? '1' : '0');
+    $blockid = Request::getInt('blockid', 0, 'POST');
 
-    $scrolling = (string) $_POST['scrolling'];
-    $width = (string) $_POST['width'];
-    $height = (string) $_POST['height'];
+    $scrolling = tad_embed_sanitize_scrolling(Request::getString('scrolling', 'auto', 'POST'));
+    $width = tad_embed_sanitize_dimension(Request::getString('width', '100%', 'POST'), '100%');
+    $height = tad_embed_sanitize_dimension(Request::getString('height', '800px', 'POST'), '800px');
 
     $sql = 'UPDATE `' . $xoopsDB->prefix('tad_embed') . '` SET
     `blockid` = ?,
@@ -285,26 +313,18 @@ function list_all_tad_embed()
 {
     global $xoopsDB, $xoopsTpl;
 
-    $sql = 'SELECT * FROM `' . $xoopsDB->prefix('tad_embed') . '` ORDER BY update_date DESC';
+    BootstrapTable::render(false, false, true);
 
-    //Utility::getPageBar($原sql語法, 每頁顯示幾筆資料, 最多顯示幾個頁數選項);
-    $PageBar = Utility::getPageBar($sql, 20, 10);
-    $bar = $PageBar['bar'];
-    $sql = $PageBar['sql'];
-    $total = $PageBar['total'];
-
-    $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+    $sql = 'SELECT * FROM `' . $xoopsDB->prefix('tad_embed') . '` ORDER BY `update_date` DESC';
+    $result = Utility::query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
 
     $all_content = [];
     $i = 0;
     while (false !== ($all = $xoopsDB->fetchArray($result))) {
-        //以下會產生這些變數： $ebsn , $blockid , $width , $height , $border , $note , $title , $uid , $update_date , $counter
-        foreach ($all as $k => $v) {
-            $$k = $v;
-        }
         $all_content[$i] = $all;
 
-        $border = (1 == $border) ? _YES : _NO;
+        $border = (1 == $all['border']) ? _YES : _NO;
+        $uid = (int) $all['uid'];
         $uid_name = \XoopsUser::getUnameFromId($uid, 1);
         if (empty($uid_name)) {
             $uid_name = \XoopsUser::getUnameFromId($uid, 0);
@@ -315,11 +335,16 @@ function list_all_tad_embed()
     }
 
     $xoopsTpl->assign('all_content', $all_content);
-    $xoopsTpl->assign('total', $total);
-    $xoopsTpl->assign('bar', $bar);
+    $xoopsTpl->assign('item_count', count($all_content));
+    $xoopsTpl->assign('total', count($all_content));
 
-    $SweetAlert = new SweetAlert();
-    $SweetAlert->render('delete_tad_embed_func', 'add.php?op=delete_tad_embed&ebsn=', 'ebsn');
+    $SweetAlert2 = new SweetAlert2();
+    $SweetAlert2->setVar('method', 'post');
+    $SweetAlert2->render('delete_tad_embed_func', 'add.php?', [
+        'op' => 'delete_tad_embed',
+        'XOOPS_TOKEN_REQUEST' => $GLOBALS['xoopsSecurity']->createToken(),
+        'ebsn',
+    ]);
 }
 
 //刪除tad_embed某筆資料資料

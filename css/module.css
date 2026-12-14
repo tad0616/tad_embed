@@ -1,0 +1,352 @@
+@charset "UTF-8";
+
+/* tad_embed 模組專屬樣式：modern-clean + 深藍綠 Teal（WCAG 2.1 AAA） */
+.mod-tad-embed {
+    --mod-primary: #0f5257;
+    --mod-primary-hover: #0a3b3f;
+    --mod-panel-bg: #f4f8f9;
+    --mod-muted: #475559;
+    --mod-border: #c8d8dc;
+    --mod-input-border: #6c7d82;
+    --mod-surface: #ffffff;
+    --mod-success: #0f5132;
+    --mod-success-hover: #0a3d25;
+    --mod-warning: #ffc107;
+    --mod-warning-hover: #e0a800;
+    --mod-danger: #8b0000;
+    --mod-danger-hover: #690000;
+    --mod-code-bg: #0f172a;
+    --mod-code-fg: #fef08a;
+    --mod-radius: 0.5rem;
+}
+
+/* 頁首標題列（無多餘底線與套娃框線） */
+.mod-tad-embed .tad-embed-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    margin-block: 0.5rem 1.25rem;
+}
+
+.mod-tad-embed .tad-embed-title {
+    margin: 0;
+    font-size: 1.375rem;
+    font-weight: 700;
+    color: var(--mod-primary);
+    line-height: 1.35;
+}
+
+.mod-tad-embed .tad-embed-subtitle {
+    margin: 0.25rem 0 0;
+    font-size: 0.95rem;
+    color: var(--mod-muted);
+    line-height: 1.5;
+}
+
+.mod-tad-embed .tad-embed-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    background-color: var(--mod-primary);
+    color: #ffffff;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+/* 清爽低框線淺色圓角面板 */
+.mod-tad-embed .tad-embed-panel {
+    background-color: var(--mod-panel-bg);
+    border-radius: var(--mod-radius);
+    padding: 1rem 1.25rem;
+    margin-block-end: 1.25rem;
+}
+
+.mod-tad-embed .tad-embed-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-block: 1.25rem 0.625rem;
+}
+
+.mod-tad-embed .tad-embed-section-title {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--mod-primary);
+    line-height: 1.4;
+}
+
+/* 程式碼嵌入區塊（AAA 超高對比） */
+.mod-tad-embed .tad-embed-code {
+    background-color: var(--mod-code-bg);
+    color: var(--mod-code-fg);
+    border: 1px solid var(--mod-primary);
+    border-radius: var(--mod-radius);
+    font-family: Consolas, "Courier New", monospace;
+    font-size: max(1rem, 0.95em);
+    line-height: 1.5;
+    min-height: 108px;
+    padding: 0.75rem 1rem;
+    resize: vertical;
+}
+
+.mod-tad-embed .tad-embed-code:focus-visible {
+    background-color: var(--mod-code-bg);
+    color: var(--mod-code-fg);
+    outline: 3px solid var(--mod-primary);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+.mod-tad-embed .tad-embed-copy-status {
+    display: none;
+    color: var(--mod-success);
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-block-start: 0.5rem;
+}
+
+/* 預覽視窗容器 */
+.mod-tad-embed .tad-embed-preview-frame {
+    background-color: var(--mod-surface);
+    border: 1px solid var(--mod-border);
+    border-radius: var(--mod-radius);
+    padding: 0.75rem;
+    overflow: auto;
+}
+
+.mod-tad-embed .tad-embed-preview-frame iframe {
+    display: block;
+    max-width: 100%;
+}
+
+/* 來源網站資訊列 */
+.mod-tad-embed .tad-embed-referer {
+    background-color: var(--mod-panel-bg);
+    border-inline-start: 4px solid var(--mod-primary);
+    border-radius: var(--mod-radius);
+    padding: 0.75rem 1rem;
+    margin-block-start: 1rem;
+    font-size: 0.95rem;
+    color: var(--mod-muted);
+}
+
+.mod-tad-embed .tad-embed-referer a {
+    color: var(--mod-primary);
+    font-weight: 600;
+    text-decoration: underline;
+    word-break: break-all;
+}
+
+/* 表單控制項與無障礙焦點／對比 */
+.mod-tad-embed .form-control,
+.mod-tad-embed .form-select {
+    font-size: max(1rem, 1em);
+    border-color: var(--mod-input-border);
+    min-height: 44px;
+}
+
+.mod-tad-embed .input-group-text {
+    background-color: #e6eff1;
+    border-color: var(--mod-input-border);
+    color: #1a2a2e;
+    font-weight: 600;
+}
+
+.mod-tad-embed .form-check-input {
+    accent-color: var(--mod-primary);
+    border-color: var(--mod-input-border);
+}
+
+.mod-tad-embed .form-check-input:checked {
+    background-color: var(--mod-primary);
+    border-color: var(--mod-primary);
+}
+
+.mod-tad-embed .form-control:focus-visible,
+.mod-tad-embed .form-select:focus-visible,
+.mod-tad-embed .form-check-input:focus-visible,
+.mod-tad-embed .btn:focus-visible,
+.mod-tad-embed a:focus-visible,
+.mod-tad-embed .tad-embed-table-wrap:focus-visible {
+    outline: 3px solid var(--mod-primary);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+.mod-tad-embed .col-form-label {
+    font-weight: 600;
+    color: #1a2a2e;
+}
+
+/* 區塊內建選項表格樣式 */
+.mod-tad-embed #options table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid var(--mod-border);
+    background-color: var(--mod-surface);
+}
+
+.mod-tad-embed #options th,
+.mod-tad-embed #options td {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--mod-border);
+    color: #1a2a2e;
+}
+
+.mod-tad-embed #options th {
+    background-color: var(--mod-panel-bg);
+    font-weight: 700;
+}
+
+/* 按鈕 AAA 高對比與 44x44 觸控目標置中 */
+.mod-tad-embed .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 44px;
+    min-width: 44px;
+    line-height: 1.25;
+    font-weight: 600;
+    border-radius: 0.4rem;
+    padding-inline: 0.9rem;
+}
+
+.mod-tad-embed .btn-primary,
+.mod-tad-embed a.btn-primary {
+    background-color: var(--mod-primary);
+    border-color: var(--mod-primary);
+    color: #ffffff !important;
+}
+
+.mod-tad-embed .btn-primary:hover,
+.mod-tad-embed a.btn-primary:hover {
+    background-color: var(--mod-primary-hover);
+    border-color: var(--mod-primary-hover);
+    color: #ffffff !important;
+}
+
+.mod-tad-embed .btn-success,
+.mod-tad-embed a.btn-success {
+    background-color: var(--mod-success);
+    border-color: var(--mod-success);
+    color: #ffffff !important;
+}
+
+.mod-tad-embed .btn-success:hover,
+.mod-tad-embed a.btn-success:hover {
+    background-color: var(--mod-success-hover);
+    border-color: var(--mod-success-hover);
+    color: #ffffff !important;
+}
+
+.mod-tad-embed .btn-warning,
+.mod-tad-embed a.btn-warning {
+    background-color: var(--mod-warning);
+    border-color: #d39e00;
+    color: #111111 !important;
+}
+
+.mod-tad-embed .btn-warning:hover,
+.mod-tad-embed a.btn-warning:hover {
+    background-color: var(--mod-warning-hover);
+    border-color: #b88a00;
+    color: #111111 !important;
+}
+
+.mod-tad-embed .btn-danger,
+.mod-tad-embed a.btn-danger {
+    background-color: var(--mod-danger);
+    border-color: var(--mod-danger);
+    color: #ffffff !important;
+}
+
+.mod-tad-embed .btn-danger:hover,
+.mod-tad-embed a.btn-danger:hover {
+    background-color: var(--mod-danger-hover);
+    border-color: var(--mod-danger-hover);
+    color: #ffffff !important;
+}
+
+.mod-tad-embed .btn-outline-dark,
+.mod-tad-embed a.btn-outline-dark {
+    color: #1a2a2e !important;
+    border-color: var(--mod-primary);
+    background-color: var(--mod-surface);
+}
+
+.mod-tad-embed .btn-outline-dark:hover,
+.mod-tad-embed a.btn-outline-dark:hover {
+    background-color: var(--mod-primary);
+    border-color: var(--mod-primary);
+    color: #ffffff !important;
+}
+
+/* 清爽低框線 Bootstrap-Table 樣式（移除外框與左右直向格線，保留柔和橫線） */
+.mod-tad-embed .tad-embed-table-wrap {
+    max-inline-size: 100%;
+    overflow-x: auto;
+}
+
+.mod-tad-embed .bootstrap-table .fixed-table-container {
+    border: 0;
+}
+
+.mod-tad-embed .table {
+    border-collapse: collapse;
+    margin-bottom: 0;
+}
+
+.mod-tad-embed .table > :not(caption) > * > * {
+    border-inline: 0;
+    border-block-color: var(--mod-border);
+    padding: 0.75rem 0.75rem;
+    vertical-align: middle;
+}
+
+.mod-tad-embed .table thead th {
+    background-color: var(--mod-panel-bg);
+    color: #1a2a2e;
+    font-weight: 700;
+    border-bottom: 2px solid var(--mod-primary);
+    white-space: nowrap;
+}
+
+.mod-tad-embed .table tbody tr:hover {
+    background-color: #edf5f7;
+}
+
+.mod-tad-embed .tad-embed-actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+}
+
+.mod-tad-embed .tad-embed-empty {
+    background-color: var(--mod-panel-bg);
+    border-radius: var(--mod-radius);
+    padding: 2rem 1.5rem;
+    text-align: center;
+    color: var(--mod-muted);
+}
+
+.mod-tad-embed .tad-embed-empty h1,
+.mod-tad-embed .tad-embed-empty h2 {
+    font-size: 1.25rem;
+    color: var(--mod-primary);
+    margin: 0 0 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mod-tad-embed * {
+        transition: none !important;
+        animation: none !important;
+    }
+}

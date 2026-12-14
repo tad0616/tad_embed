@@ -9,10 +9,10 @@ class Tad_EmbedCorePreload extends XoopsPreloadItem
 {
     public static function eventCoreHeaderStart($args)
     {
-        if (false !== mb_strpos($_SERVER['PHP_SELF'], 'tad_embed_demo.php')) {
+        if (false !== mb_strpos($_SERVER['PHP_SELF'] ?? '', 'tad_embed_demo.php')) {
             $GLOBALS['xoopsConfig']['theme_set_allowed'][] = 'blank_theme';
             $_POST['xoops_theme_select'] = 'blank_theme';
-        } else {
+        } elseif (isset($_SESSION['xoopsUserTheme']) && 'blank_theme' === $_SESSION['xoopsUserTheme'] && isset($GLOBALS['xoopsConfig']['theme_set'])) {
             $_POST['xoops_theme_select'] = $GLOBALS['xoopsConfig']['theme_set'];
         }
     }

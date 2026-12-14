@@ -128,7 +128,7 @@ class PageBlock extends \XoopsObject
             $cacheid .= '_' . md5($_SERVER['REQUEST_URI']);
         }
 
-        if (!$bcachetime || !$template->is_cached($tplName, $cacheid)) {
+        if (!$bcachetime || !$template->isCached($tplName, $cacheid)) {
             $xoopsLogger->addBlock($this->block->getVar('title'));
             if (!($bresult = $this->block->buildBlock())) {
                 return false;

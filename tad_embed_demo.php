@@ -4,8 +4,7 @@ use XoopsModules\Tadtools\Utility;
 
 /*-----------引入檔案區--------------*/
 require_once __DIR__ . '/header.php';
-$url = parse_url(\Xmf\Request::getString('HTTP_REFERER', '', 'SERVER'));
-header("X-Frame-Options: ALLOW-FROM {$url['scheme']}://{$url['host']}/*");
+tad_embed_send_frame_header();
 $xoopsConfig['theme_set'] = 'blank_theme';
 $GLOBALS['xoopsOption']['template_main'] = 'tad_embed_demo.tpl';
 require_once XOOPS_ROOT_PATH . '/header.php';
@@ -17,12 +16,16 @@ $ebsn = Request::getInt('ebsn');
 header('HTTP/1.1 200 OK');
 $xoopsLogger->activated = false;
 
-$block = blockShow($ebsn);
+$embed = get_tad_embed($ebsn);
+$block = !empty($embed) ? blockShow($ebsn, $embed) : '';
 
-$width_smarty = empty($embed['width']) ? '' : "width: {$embed['width']};";
+$safe_width = tad_embed_sanitize_dimension($embed['width'] ?? '');
+$safe_border = ((string) ($embed['border'] ?? '0') === '1') ? '1' : '0';
+$width_smarty = $safe_width === '' ? '' : "width: {$safe_width};";
 $height_smarty = '';
-$border_smarty = empty($embed['border']) ? '' : "border: {$embed['border']}px solid gray;";
+$border_smarty = $safe_border === '0' ? '' : 'border: 1px solid gray;';
 
+$xoopsTpl->assign('embed_title', $embed['title'] ?? 'embed demo');
 $xoopsTpl->assign('width', $width_smarty);
 $xoopsTpl->assign('height', $height_smarty);
 $xoopsTpl->assign('border', $border_smarty);
@@ -31,16 +34,24 @@ require_once XOOPS_ROOT_PATH . '/footer.php';
 
 /*-----------function區--------------*/
 
-function blockShow($ebsn)
+function blockShow($ebsn, $bb = null)
 {
     global $xoopsDB;
-    $bb = get_tad_embed($ebsn);
+    if (empty($bb)) {
+        $bb = get_tad_embed($ebsn);
+    }
+    if (empty($bb)) {
+        return '';
+    }
     $sql = 'SELECT * FROM `' . $xoopsDB->prefix('newblocks') . '` WHERE `bid` =?';
     $result = Utility::query($sql, 'i', [$bb['blockid']]) or Utility::web_error($sql, __FILE__, __LINE__);
 
     require_once XOOPS_ROOT_PATH . '/class/xoopsblock.php';
     require_once XOOPS_ROOT_PATH . '/class/template.php';
     $row = $xoopsDB->fetchArray($result);
+    if (empty($row)) {
+        return '';
+    }
     $row['options'] = $bb['options'];
     $row['title'] = $bb['title'];
 
@@ -50,10 +61,10 @@ function blockShow($ebsn)
     $template->caching = 0;
     $tplName = ($tplName = $XoopsBlock->getVar('template')) ? "db:$tplName" : 'db:system_block_dummy.tpl';
 
-    $cacheid = 'blk_' . $ebsn . '_' . md5($_SERVER['REQUEST_URI']);
+    $cacheid = 'blk_' . $ebsn . '_' . md5($_SERVER['REQUEST_URI'] ?? '');
 
     $block = '<base target="_blank">';
-    if (!$template->is_cached($tplName, $cacheid)) {
+    if (!$template->isCached($tplName, $cacheid)) {
         //$xoopsLogger->addBlock( $XoopsBlock->getVar('title') );
         if (!($bresult = $XoopsBlock->buildBlock())) {
             return false;

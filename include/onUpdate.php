@@ -1,5 +1,7 @@
 <?php
 
+defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+
 use XoopsModules\Tad_embed\Update;
 
 if (!class_exists('XoopsModules\Tad_embed\Update')) {
