@@ -81,6 +81,7 @@ switch ($op) {
 /*-----------秀出結果區--------------*/
 $xoopsTpl->assign('now_op', $op);
 $xoopsTpl->assign('tad_embed_adm', $tad_embed_adm);
+$xoopsTpl->assign('has_blank_theme', tad_embed_has_blank_theme());
 $xoopsTpl->assign('toolbar', Utility::toolbar_bootstrap($interface_menu, false, $interface_icon));
 $xoTheme->addStylesheet('modules/tadtools/css/my-input.css');
 $xoTheme->addStylesheet('modules/tad_embed/css/module.css?v=' . filemtime(__DIR__ . '/css/module.css'));

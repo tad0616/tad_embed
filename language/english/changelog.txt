@@ -5,6 +5,7 @@ Tad Embed 3.1 (released on 2026-12-14)
 3. Strengthen permission checks, CSRF token protection, and input/output security
 4. Redesign front-end and management layouts with a clean low-border style, high-contrast teal palette, and Bootstrap-Table
 5. Remove legacy XOOPS compatibility templates and unused files
+6. Show an installation notice on the settings page when blank_theme is not installed
 
 Tad Embed 3.0 (released on 2024-12-12)
 ====================================

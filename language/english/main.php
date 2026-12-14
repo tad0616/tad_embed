@@ -37,3 +37,4 @@ define('_MD_TADEMBED_SCROLLING2', 'reel');
 define('_MD_TADEMBED_HTTP_REFERER', 'Recently used the site of the block');
 define('_MD_TADEMBED_NO_PERMISSION', 'No permission to embed blocks');
 define('_MD_TADEMBED_COPIED', 'Copied');
+define('_MD_TADEMBED_MISSING_BLANK_THEME', 'The blank_theme is not installed. Embedded blocks will not render properly until blank_theme is installed.');

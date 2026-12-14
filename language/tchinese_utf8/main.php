@@ -37,3 +37,4 @@ define('_MD_TADEMBED_SCROLLING2', '捲軸');
 define('_MD_TADEMBED_HTTP_REFERER', '最近使用該區塊的網站');
 define('_MD_TADEMBED_NO_PERMISSION', '沒有設定嵌入區塊的權限');
 define('_MD_TADEMBED_COPIED', '已複製');
+define('_MD_TADEMBED_MISSING_BLANK_THEME', '尚未安裝 blank_theme 空白佈景，嵌入區塊將無法正常呈現，請先安裝 blank_theme 佈景。');

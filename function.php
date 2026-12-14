@@ -77,3 +77,11 @@ function tad_embed_send_frame_header()
         header("X-Frame-Options: ALLOW-FROM {$scheme}://{$host}/*");
     }
 }
+
+// 檢查是否已安裝 blank_theme 空白佈景
+function tad_embed_has_blank_theme()
+{
+    $theme_dir = XOOPS_ROOT_PATH . '/themes/blank_theme';
+
+    return is_dir($theme_dir) && (file_exists($theme_dir . '/theme.tpl') || file_exists($theme_dir . '/theme.html'));
+}

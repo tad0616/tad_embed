@@ -126,6 +126,27 @@
     max-width: 100%;
 }
 
+/* 缺少必要佈景的高對比警示提示（WCAG AAA） */
+.mod-tad-embed .tad-embed-alert-warning {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    background-color: #fff8e1;
+    border-inline-start: 4px solid #7a2e0e;
+    border-radius: var(--mod-radius);
+    padding: 0.875rem 1.125rem;
+    margin-block: 0.75rem 1.25rem;
+    color: #5c1f08;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.mod-tad-embed .tad-embed-alert-warning i {
+    color: #7a2e0e;
+    font-size: 1.125rem;
+    flex-shrink: 0;
+}
+
 /* 來源網站資訊列 */
 .mod-tad-embed .tad-embed-referer {
     background-color: var(--mod-panel-bg);
